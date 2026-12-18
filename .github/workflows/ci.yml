@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - run: swift build
+      - run: swift test
+      - name: Build the app and run it
+        run: |
+          scripts/build-app.sh
+          version=$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
+          test "$(dist/PrtopBar.app/Contents/MacOS/PrtopBar --version)" = "PrtopBar $version"
+      - name: Demo data matches the fixtures
+        run: |
+          scripts/demo-data.sh
+          git diff --exit-code Sources/PrtopBar/DemoData.swift
