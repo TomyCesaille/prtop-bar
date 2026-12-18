@@ -146,8 +146,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     private static let log = Logger(subsystem: "io.github.tomycesaille.PrtopBar", category: "menu bar")
 
-    /// macOS hides the item when the menu bar is full, which a notch makes
-    /// common, or when PrtopBar is not allowed in it.
+    /// The item hides when the menu bar is full, which a notch makes common,
+    /// when PrtopBar is not allowed in it, or when a menu bar manager hides it.
     private var itemIsVisible: Bool {
         guard let window = statusItem.button?.window else { return false }
         return window.occlusionState.contains(.visible) && window.frame.height > 0
