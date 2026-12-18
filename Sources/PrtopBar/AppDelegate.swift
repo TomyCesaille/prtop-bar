@@ -140,7 +140,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         if NSApp.currentEvent?.type == .rightMouseUp {
             showMenu()
         } else {
-            togglePopover()
+            togglePopover(fromItem: true)
         }
     }
 
@@ -183,12 +183,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         return anchor.contentView
     }
 
-    private func togglePopover() {
+    /// A click proves the item is on screen; the hot key works without it.
+    private func togglePopover(fromItem: Bool = false) {
         if popover.isShown {
             popover.performClose(nil)
             return
         }
-        guard let view = itemIsVisible ? statusItem.button : showAnchor() else { return }
+        guard let view = fromItem || itemIsVisible ? statusItem.button : showAnchor() else { return }
         if let fetched = store.lastFetched, Date().timeIntervalSince(fetched) > 15 {
             fetchNow()
         }
