@@ -33,6 +33,9 @@ file PrtopBar on its shown side.
 - Merge requests group by whose move it is, as prtop's marks say: **On you** (`!`),
   **To look at** (`?`), **Waiting on others** (`~`), **Running** (`.`), then the
   merged ones **On the way to production**.
+- A stacked merge request, one that merges into another's branch, sits right
+  under that one behind an elbow, as in prtop's table. When the two belong to
+  different groups, each stays in its own.
 - **Since you last looked** lists, on top, each merge request that changed since
   you last opened the popover, before and after: `👀 awaiting review → ✅ mergeable`,
   `✅ mergeable → ⏳ pipeline running  merged`. Its row below carries a dot and a

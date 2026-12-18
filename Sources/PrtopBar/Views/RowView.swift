@@ -20,6 +20,10 @@ struct RowView: View {
                 .opacity(unseen ? 1 : 0)
                 .accessibilityHidden(!unseen)
                 .accessibilityLabel("Changed")
+            if row.depth > 0 {
+                StackElbow()
+                    .padding(.leading, CGFloat(row.depth - 1) * Theme.stackIndent)
+            }
             MarkBadge(mark: row.mark)
             title
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -52,6 +56,7 @@ struct RowView: View {
         .contextMenu { menu }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isLink)
+        .accessibilityHint(row.depth > 0 ? "Stacked on the merge request above" : "")
     }
 
     private var background: Color {
@@ -149,5 +154,27 @@ struct RowView: View {
     private func copy(_ text: String) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
+    }
+}
+
+/// The line from the row above turning into a stacked merge request: it merges
+/// into that one's branch.
+private struct StackElbow: View {
+    var body: some View {
+        Canvas { context, size in
+            let x = size.width / 2
+            let y = size.height / 2
+            var path = Path()
+            path.move(to: CGPoint(x: x, y: 0))
+            path.addLine(to: CGPoint(x: x, y: y - 4))
+            path.addQuadCurve(to: CGPoint(x: x + 4, y: y), control: CGPoint(x: x, y: y))
+            path.addLine(to: CGPoint(x: size.width, y: y))
+            context.stroke(
+                path, with: .color(.secondary),
+                style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round)
+            )
+        }
+        .frame(width: Theme.badgeWidth)
+        .accessibilityHidden(true)
     }
 }

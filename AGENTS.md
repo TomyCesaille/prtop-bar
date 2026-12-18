@@ -23,6 +23,9 @@ Line Tools alone: no Xcode project.
   `prtop --json` and judges nothing prtop has not: whose move it is comes from the
   `mark`, never from the status text. Only `qualifiers` like `auto-merge` are read
   from the label, for display.
+- **Stacks nest the way prtop's table nests them.** `Row.stacked` puts a merge
+  request under the one whose `source_branch` it targets, in the same repository,
+  inside one section only, like prtop's blocks.
 - **A state is never told by colour alone.** Marks differ in fill and outline
   (filled `!`, outlined `?`, tinted `~`, dashed `.`), the menu bar item in shape
   (pill, dot, a different symbol), and a changed row carries a dot as well as a

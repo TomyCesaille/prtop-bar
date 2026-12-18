@@ -11,6 +11,12 @@ enum Theme {
     static let width: CGFloat = 820
     static let widthWithTasks: CGFloat = 960
     static let rowHeight: CGFloat = 30
+    /// A mark badge's width; a stacked row's elbow takes its place, under the
+    /// badge of the row it builds on.
+    static let badgeWidth: CGFloat = 20
+    /// How far each level of a stack sits in from the one it builds on: a badge
+    /// and the gap after it.
+    static let stackIndent: CGFloat = badgeWidth + 8
     static let sectionHeaderHeight: CGFloat = 30
     static let bannerHeight: CGFloat = 40
     static let maxListHeight: CGFloat = 560

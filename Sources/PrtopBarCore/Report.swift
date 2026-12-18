@@ -43,16 +43,24 @@ public struct Row: Codable, Hashable, Identifiable, Sendable {
     public var task: String?
     public var taskURL: URL?
     public var merged: Bool
+    /// What an open merge request merges from and into.
+    public var sourceBranch: String?
+    public var targetBranch: String?
+    /// How many merge requests of its section it is stacked on, one above the other.
+    public var depth = 0
 
     enum CodingKeys: String, CodingKey {
         case mark, title, pr, url, glyph, status, task, merged
         case statusURL = "status_url"
         case taskURL = "task_url"
+        case sourceBranch = "source_branch"
+        case targetBranch = "target_branch"
     }
 
     public init(
         mark: Mark, title: String, pr: String?, url: URL?, glyph: String, status: String,
-        statusURL: URL? = nil, task: String? = nil, taskURL: URL? = nil, merged: Bool = false
+        statusURL: URL? = nil, task: String? = nil, taskURL: URL? = nil, merged: Bool = false,
+        sourceBranch: String? = nil, targetBranch: String? = nil
     ) {
         self.mark = mark
         self.title = title
@@ -64,6 +72,8 @@ public struct Row: Codable, Hashable, Identifiable, Sendable {
         self.task = task
         self.taskURL = taskURL
         self.merged = merged
+        self.sourceBranch = sourceBranch
+        self.targetBranch = targetBranch
     }
 
     public var id: String { url?.absoluteString ?? "\(pr ?? "")|\(title)" }
