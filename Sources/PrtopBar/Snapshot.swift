@@ -4,7 +4,8 @@ import SwiftUI
 
 /// `PrtopBar --snapshot <folder>` draws the popover and the menu bar item from
 /// prtop's made-up merge requests into PNGs, for the README and for a look at a
-/// change without a forge.
+/// change without a forge. `hero-*.png` shows the popover open under its item
+/// in a drawn menu bar, with no one's real menu bar or desktop in it.
 @MainActor
 enum Snapshot {
     static func write(to folder: URL) {
@@ -33,6 +34,10 @@ enum Snapshot {
 
         for (name, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
             render(popover(day, actions), appearance: appearance, to: folder.appendingPathComponent("popover-\(name).png"))
+            render(
+                MenuBarScene(store: day, actions: actions, now: now, dark: appearance == .darkAqua),
+                appearance: appearance, to: folder.appendingPathComponent("hero-\(name).png")
+            )
             render(icons, appearance: appearance, to: folder.appendingPathComponent("menu-bar-\(name).png"))
         }
         render(popover(outage, actions), appearance: .aqua, to: folder.appendingPathComponent("popover-outage.png"))
@@ -90,5 +95,107 @@ enum Snapshot {
         guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
         host.cacheDisplay(in: host.bounds, to: bitmap)
         try? bitmap.representation(using: .png, properties: [:])?.write(to: url)
+    }
+}
+
+/// A desktop with a menu bar: Finder's menus, then PrtopBar's item, highlighted
+/// as when its popover is open, a few system items and the clock. The popover
+/// hangs under the item, its arrow pointing at it.
+@MainActor
+private struct MenuBarScene: View {
+    let store: Store
+    let actions: PopoverActions
+    let now: Date
+    let dark: Bool
+
+    private static let barHeight: CGFloat = 24
+    private static let arrow = CGSize(width: 22, height: 10)
+
+    var body: some View {
+        VStack(spacing: 0) {
+            menuBar
+            PopoverView(store: store, actions: actions)
+                .background(Color(nsColor: .windowBackgroundColor))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(dark ? 0.18 : 0.1), lineWidth: 0.5)
+                )
+                .shadow(color: .black.opacity(dark ? 0.5 : 0.22), radius: 22, y: 10)
+                .padding(.top, Self.arrow.height + 1)
+                .padding([.horizontal, .bottom], 36)
+        }
+        .overlayPreferenceValue(ItemBounds.self) { anchor in
+            GeometryReader { proxy in
+                if let anchor {
+                    let item = proxy[anchor]
+                    Arrow()
+                        .fill(Color(nsColor: .windowBackgroundColor))
+                        .frame(width: Self.arrow.width, height: Self.arrow.height + 1)
+                        .position(x: item.midX, y: Self.barHeight + 1 + (Self.arrow.height + 1) / 2)
+                }
+            }
+        }
+        .background(wallpaper)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private var menuBar: some View {
+        HStack(spacing: 18) {
+            Text("Finder").fontWeight(.bold)
+            ForEach(["File", "Edit", "View", "Go", "Window", "Help"], id: \.self) { Text($0) }
+            Spacer(minLength: 24)
+            Image(nsImage: StatusIcon.image(for: store.badge))
+                .renderingMode(.template)
+                .padding(.horizontal, 7)
+                .frame(height: 22)
+                .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color.primary.opacity(0.16)))
+                .anchorPreference(key: ItemBounds.self, value: .bounds) { $0 }
+                .padding(.trailing, -6)
+            Image(systemName: "battery.75percent")
+            Image(systemName: "wifi")
+            Image(systemName: "magnifyingglass")
+            Image(systemName: "switch.2")
+            Text(Self.clock.string(from: now))
+        }
+        .font(.system(size: 13))
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 14)
+        .frame(height: Self.barHeight)
+        .background(dark ? Color.black.opacity(0.32) : Color.white.opacity(0.5))
+    }
+
+    private var wallpaper: some View {
+        LinearGradient(
+            colors: dark
+                ? [Color(red: 0.13, green: 0.16, blue: 0.24), Color(red: 0.05, green: 0.06, blue: 0.09)]
+                : [Color(red: 0.80, green: 0.86, blue: 0.95), Color(red: 0.93, green: 0.90, blue: 0.86)],
+            startPoint: .topLeading, endPoint: .bottomTrailing
+        )
+    }
+
+    private static let clock: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "EEE MMM d  HH:mm"
+        return formatter
+    }()
+}
+
+private struct ItemBounds: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
+private struct Arrow: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY), control: CGPoint(x: rect.midX - rect.width * 0.18, y: rect.maxY))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.maxY), control: CGPoint(x: rect.midX + rect.width * 0.18, y: rect.maxY))
+        path.closeSubpath()
+        return path
     }
 }

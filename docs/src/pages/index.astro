@@ -12,7 +12,6 @@ const configure = `# ~/.config/prtop/.env
 PRTOP_FORGES=gitlab,github
 PRTOP_GITLAB_HOST=gitlab.example.com`;
 
-const command = `defaults write io.github.tomycesaille.PrtopBar prtopCommand 'uv run --project ~/src/prtop prtop'`;
 ---
 
 <Layout>
@@ -44,7 +43,7 @@ const command = `defaults write io.github.tomycesaille.PrtopBar prtopCommand 'uv
   </header>
 
   <section class="hero section">
-    <h1>prtop in your menu bar.</h1>
+    <h1><a class="prtop" href="https://tomycesaille.github.io/prtop/" title="prtop: htop for your merge requests, in the terminal">prtop</a> in your menu bar.</h1>
     <p class="subtitle">Your GitLab MRs and GitHub PRs, from review to production, one glance away. No terminal to keep open: it starts at login and comes back on its own after a crash.</p>
     <div class="badges">
       <img src="https://img.shields.io/badge/macOS-14%2B-000?logo=apple&logoColor=fff" height="20" alt="macOS 14 or later" />
@@ -60,19 +59,19 @@ const command = `defaults write io.github.tomycesaille.PrtopBar prtopCommand 'uv
   <figure class="demo popover section">
     <img
       class="light-only"
-      src={`${base}/popover-light.png`}
-      width="1984"
-      height="1216"
-      alt="The PrtopBar popover: merge requests grouped by whose move it is, a stacked one under the merge request it builds on, and on top the changes not seen yet"
+      src={`${base}/hero-light.png`}
+      width="2064"
+      height="1294"
+      alt="PrtopBar open under its item in the macOS menu bar: merge requests grouped by whose move it is, a stacked one under the merge request it builds on, and on top the changes not seen yet"
     />
     <img
       class="dark-only"
-      src={`${base}/popover-dark.png`}
-      width="1984"
-      height="1216"
-      alt="The PrtopBar popover: merge requests grouped by whose move it is, a stacked one under the merge request it builds on, and on top the changes not seen yet"
+      src={`${base}/hero-dark.png`}
+      width="2064"
+      height="1294"
+      alt="PrtopBar open under its item in the macOS menu bar: merge requests grouped by whose move it is, a stacked one under the merge request it builds on, and on top the changes not seen yet"
     />
-    <figcaption>The popover, on prtop's made-up merge requests</figcaption>
+    <figcaption>Open from the menu bar, on prtop's made-up merge requests</figcaption>
   </figure>
 
   <section class="install section">
@@ -101,8 +100,7 @@ const command = `defaults write io.github.tomycesaille.PrtopBar prtopCommand 'uv
   <section class="howto section">
     <h2>Banners</h2>
     <p>When an open merge request turns to you, a banner says so: <code>web!1931 · ✅ mergeable</code>. A merge request on auto-merge reads as running, so it never raises one.</p>
-    <p>PrtopBar never calls GitLab or GitHub itself. It runs <code>prtop --json</code> with your login shell's PATH, so it finds prtop, <code>glab</code> and <code>gh</code> where your terminal does. To run another prtop:</p>
-    <pre><code>{command}</code></pre>
+    <p>PrtopBar never calls GitLab or GitHub itself. It runs <code>prtop --json</code> with your login shell's PATH, so it finds prtop, <code>glab</code> and <code>gh</code> where your terminal does.</p>
   </section>
 
   <footer class="footer">
@@ -145,6 +143,12 @@ const command = `defaults write io.github.tomycesaille.PrtopBar prtopCommand 'uv
     font-weight: 700;
     font-family: var(--font-mono);
     line-height: 1.1;
+  }
+
+  .hero h1 .prtop {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
   }
 
   .hero .subtitle {

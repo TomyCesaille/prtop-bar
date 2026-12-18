@@ -11,8 +11,8 @@ away: no terminal to keep open, started at login, back on its own after a crash.
 [![CI](https://img.shields.io/github/actions/workflow/status/TomyCesaille/prtop-bar/ci.yml?branch=main)](https://github.com/TomyCesaille/prtop-bar/actions/workflows/ci.yml)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/public/popover-dark.png">
-  <img alt="The PrtopBar popover: merge requests grouped by whose move it is, a stacked one under the merge request it builds on, and on top the changes not seen yet" src="docs/public/popover-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/hero-dark.png">
+  <img alt="PrtopBar open under its item in the macOS menu bar: merge requests grouped by whose move it is, a stacked one under the merge request it builds on, and on top the changes not seen yet" src="docs/public/hero-light.png">
 </picture>
 
 [Website](https://tomycesaille.github.io/prtop-bar/) | [prtop](https://github.com/TomyCesaille/prtop)
@@ -104,12 +104,7 @@ The gear menu sets the fetch interval (30 seconds by default), the banners, thei
 sound and the ⌃⌥P shortcut.
 
 PrtopBar runs `prtop --json` through `/bin/sh`, with the PATH of your login shell,
-so it finds prtop, `glab` and `gh` where your terminal does. To run another
-prtop, set the command from the gear menu, or:
-
-```bash
-defaults write io.github.tomycesaille.PrtopBar prtopCommand 'uv run --project ~/src/prtop prtop'
-```
+so it finds prtop, `glab` and `gh` where your terminal does.
 
 prtop shares a fetch with any other prtop run within 10 seconds of it, so a
 live view or a `prtop watch` running beside PrtopBar adds few calls to the forges.
