@@ -1,11 +1,12 @@
 #!/bin/sh
 # Builds dist/PrtopBar.app: a release build, its icon drawn by the app itself,
-# signed ad hoc for this Mac.
+# signed ad hoc for this Mac. Arguments go to `swift build`, such as
+# --disable-sandbox where the build already runs in a sandbox.
 set -eu
 cd "$(dirname "$0")/.."
 
-swift build -c release --product PrtopBar
-binary="$(swift build -c release --show-bin-path)/PrtopBar"
+swift build -c release --product PrtopBar "$@"
+binary="$(swift build -c release --show-bin-path "$@")/PrtopBar"
 
 app=dist/PrtopBar.app
 rm -rf "$app"
