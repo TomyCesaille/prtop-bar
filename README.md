@@ -23,7 +23,10 @@ summary: `2 on you · 1 to look at · 7 waiting · 1 running · 2 to production`
 
 ## The popover
 
-Click the item, or press ⌃⌥P from anywhere.
+Click the item, or press ⌃⌥P from anywhere. When macOS hides the item, because
+the menu bar is full (a notch leaves little room) or PrtopBar is not allowed in
+it under **System Settings › Menu Bar**, ⌃⌥P drops the popover from the top of
+the screen.
 
 - Merge requests group by whose move it is, as prtop's marks say: **On you** (`!`),
   **To look at** (`?`), **Waiting on others** (`~`), **Running** (`.`), then the

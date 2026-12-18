@@ -1,4 +1,5 @@
 import AppKit
+import os
 import PrtopBarCore
 import SwiftUI
 
@@ -52,6 +53,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         popover.behavior = .transient
         popover.animates = true
         popover.delegate = self
+
+        observers.append(NotificationCenter.default.addObserver(
+            forName: NSWindow.didChangeOcclusionStateNotification, object: statusItem.button?.window, queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.logPlacement() } })
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.logPlacement() }
 
         notifier.start()
         updateHotKey()
@@ -138,16 +144,55 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
     }
 
+    private static let log = Logger(subsystem: "io.github.tomycesaille.PrtopBar", category: "menu bar")
+
+    /// macOS hides the item when the menu bar is full, which a notch makes
+    /// common, or when PrtopBar is not allowed in it.
+    private var itemIsVisible: Bool {
+        guard let window = statusItem.button?.window else { return false }
+        return window.occlusionState.contains(.visible) && window.frame.height > 0
+    }
+
+    private func logPlacement() {
+        let frame = statusItem.button?.window.map { NSStringFromRect($0.frame) } ?? "none"
+        Self.log.notice("menu bar item \(self.itemIsVisible ? "shown" : "hidden", privacy: .public) at \(frame, privacy: .public)")
+    }
+
+    /// Where the popover drops from when the item is hidden: the top centre of
+    /// the screen under the pointer.
+    private lazy var anchor: NSPanel = {
+        let panel = NSPanel(
+            contentRect: NSRect(x: 0, y: 0, width: 1, height: 1),
+            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true
+        )
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = false
+        panel.ignoresMouseEvents = true
+        panel.level = .statusBar
+        panel.collectionBehavior = [.canJoinAllSpaces, .transient]
+        return panel
+    }()
+
+    private func showAnchor() -> NSView? {
+        let pointer = NSEvent.mouseLocation
+        guard let screen = NSScreen.screens.first(where: { NSMouseInRect(pointer, $0.frame, false) })
+            ?? NSScreen.main else { return nil }
+        anchor.setFrameOrigin(NSPoint(x: screen.frame.midX, y: screen.visibleFrame.maxY - 1))
+        anchor.orderFrontRegardless()
+        return anchor.contentView
+    }
+
     private func togglePopover() {
         if popover.isShown {
             popover.performClose(nil)
             return
         }
-        guard let button = statusItem.button else { return }
+        guard let view = itemIsVisible ? statusItem.button : showAnchor() else { return }
         if let fetched = store.lastFetched, Date().timeIntervalSince(fetched) > 15 {
             fetchNow()
         }
-        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        popover.show(relativeTo: view.bounds, of: view, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
         NSApp.activate()
         Task {
@@ -176,6 +221,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     func popoverDidClose(_ notification: Notification) {
         store.markSeen()
+        anchor.orderOut(nil)
     }
 
     /// Dragging the popover away leaves it open as a window of its own.
