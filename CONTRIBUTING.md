@@ -22,6 +22,14 @@ every login with a launch agent; `scripts/uninstall.sh` removes both. Stop a
 Homebrew install first (`brew services stop prtop-bar`), or two PrtopBars share
 the menu bar.
 
+To have PrtopBar run a prtop checkout rather than the `prtop` on your PATH, set
+its command from the gear menu, or:
+
+```bash
+defaults write io.github.tomycesaille.PrtopBar prtopCommand 'uv run --project ~/src/prtop prtop'
+defaults delete io.github.tomycesaille.PrtopBar prtopCommand    # back to prtop
+```
+
 ## Check a change
 
 ```bash
