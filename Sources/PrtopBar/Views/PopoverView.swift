@@ -49,6 +49,7 @@ struct PopoverView: View {
         if let report = store.report {
             let sections = report.sections
             let banners = bannerCount(report)
+            let unseen = sections.flatMap(\.rows).filter(store.isUnseen)
             if sections.isEmpty && banners == 0 {
                 EmptyStateView()
             } else {
@@ -64,6 +65,9 @@ struct PopoverView: View {
                                     text: "\(row.title) does not answer. Its merge requests are missing until it does.",
                                     action: row.url.map { url in ("Open", { actions.open(url) }) }
                                 )
+                            }
+                            if !unseen.isEmpty {
+                                ChangesView(rows: unseen, changeOf: store.tracker.change(of:), open: actions.open)
                             }
                             ForEach(sections) { section in
                                 SectionHeader(section: section)
@@ -84,7 +88,11 @@ struct PopoverView: View {
                         .padding(.vertical, 6)
                     }
                     .scrollIndicators(.automatic)
-                    .frame(height: min(listHeight(sections, banners: banners), Theme.maxListHeight))
+                    .frame(height: min(
+                        listHeight(sections, banners: banners)
+                            + (unseen.isEmpty ? 0 : ChangesView.height(for: unseen.count)),
+                        Theme.maxListHeight
+                    ))
                     .onChange(of: selection) { _, id in
                         if let id { withAnimation(.easeOut(duration: 0.12)) { proxy.scrollTo(id) } }
                     }

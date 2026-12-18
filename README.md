@@ -28,8 +28,10 @@ Click the item, or press ⌃⌥P from anywhere.
 - Merge requests group by whose move it is, as prtop's marks say: **On you** (`!`),
   **To look at** (`?`), **Waiting on others** (`~`), **Running** (`.`), then the
   merged ones **On the way to production**.
-- A row that changed since you last looked carries a dot and a tint; its tooltip
-  says what it was before. Closing the popover marks everything seen.
+- **Since you last looked** lists, on top, each merge request that changed since
+  you last opened the popover, before and after: `👀 awaiting review → ✅ mergeable`,
+  `✅ mergeable → ⏳ pipeline running  merged`. Its row below carries a dot and a
+  tint. Closing the popover marks everything seen.
 - Click a row to open the merge request. On an `awaiting prod trigger` row, click
   the status to open the production trigger. Right-click for the task, or to copy
   the link, the `repo!number` or the title.

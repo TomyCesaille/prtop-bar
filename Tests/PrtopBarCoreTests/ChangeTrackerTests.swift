@@ -17,8 +17,9 @@ import Testing
         let banners = tracker.update(with: mergeableNow, at: t0 + 30)
         #expect(banners.map(\.pr) == ["web!1"])
         #expect(tracker.hasUnseen(in: mergeableNow))
-        #expect(tracker.change(of: mergeableNow.rows[0]) ==
-            ChangeTracker.Change(previousGlyph: "👀", previousStatus: "awaiting review", at: t0 + 30))
+        #expect(tracker.change(of: mergeableNow.rows[0]) == ChangeTracker.Change(
+            previousGlyph: "👀", previousStatus: "awaiting review", previousMerged: false, at: t0 + 30
+        ))
     }
 
     @Test func anMrStillOnYouCallsForNoSecondBanner() {
@@ -106,6 +107,10 @@ import Testing
         #expect(tracker.update(with: second, at: t0 + 30).map(\.pr) == ["api!2547"])
         let unseen = second.rows.filter(tracker.isUnseen).map(\.pr)
         #expect(Set(unseen) == ["api!2547", "web!1931"])
+        let sso = try #require(second.rows.first { $0.pr == "web!1931" })
+        #expect(tracker.change(of: sso)?.isMerge(of: sso) == true)
+        let bump = try #require(second.rows.first { $0.pr == "api!2547" })
+        #expect(tracker.change(of: bump)?.isMerge(of: bump) == false)
     }
 }
 

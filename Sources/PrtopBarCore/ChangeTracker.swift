@@ -12,6 +12,7 @@ public struct ChangeTracker: Codable, Equatable, Sendable {
         public var mark: Mark
         public var glyph: String
         public var status: String
+        public var merged: Bool?
         public var host: String?
     }
 
@@ -19,7 +20,18 @@ public struct ChangeTracker: Codable, Equatable, Sendable {
         /// The row's Status before the change, `nil` for a row that appeared.
         public var previousGlyph: String?
         public var previousStatus: String?
+        public var previousMerged: Bool?
         public var at: Date
+
+        public init(previousGlyph: String? = nil, previousStatus: String? = nil, previousMerged: Bool? = nil, at: Date) {
+            self.previousGlyph = previousGlyph
+            self.previousStatus = previousStatus
+            self.previousMerged = previousMerged
+            self.at = at
+        }
+
+        /// The change is the merge itself.
+        public func isMerge(of row: Row) -> Bool { row.merged && previousMerged == false }
     }
 
     /// The rows of the latest fetch, `nil` before the first one.
@@ -40,7 +52,7 @@ public struct ChangeTracker: Codable, Equatable, Sendable {
         for row in report.rows where !row.isUnreachable {
             next[row.id] = Memory(
                 signature: row.signature, mark: row.mark, glyph: row.glyph, status: row.status,
-                host: row.url?.host()
+                merged: row.merged, host: row.url?.host()
             )
         }
         guard let previous = current else {
@@ -56,7 +68,9 @@ public struct ChangeTracker: Codable, Equatable, Sendable {
         for row in report.rows where !row.isUnreachable {
             let before = previous[row.id]
             if before?.signature != row.signature {
-                changes[row.id] = Change(previousGlyph: before?.glyph, previousStatus: before?.status, at: now)
+                changes[row.id] = Change(
+                    previousGlyph: before?.glyph, previousStatus: before?.status, previousMerged: before?.merged, at: now
+                )
             }
             if !row.merged && row.mark == .act && before?.mark != .act {
                 turnedToYou.append(row)
