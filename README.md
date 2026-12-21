@@ -21,7 +21,7 @@ away: no terminal to keep open, started at login, back on its own after a crash.
 
 ```bash
 brew install TomyCesaille/tap/prtop-bar
-brew services start prtop-bar    # now, and at every login, restarts included
+brew services start prtop-bar    # keep it running across computer restarts
 ```
 
 PrtopBar needs macOS 14 or later. Homebrew installs prtop alongside it. prtop
