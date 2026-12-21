@@ -21,7 +21,8 @@ away: no terminal to keep open, started at login, back on its own after a crash.
 
 ```bash
 brew install TomyCesaille/tap/prtop-bar
-brew services start prtop-bar    # keep it running across computer restarts
+# keep it running across computer restarts
+brew services start prtop-bar
 ```
 
 PrtopBar needs macOS 14 or later. Homebrew installs prtop alongside it. prtop
@@ -93,7 +94,12 @@ file PrtopBar on its shown side.
 
 ## Banners
 
-When an open merge request turns to you, a banner says so: `web!1931 · ✅ mergeable`.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/banner-dark.png">
+  <img alt="A PrtopBar banner under the menu bar: api!2547 · ✅ mergeable, then the merge request's title, bump idna for a security advisory" src="docs/public/banner-light.png" width="560">
+</picture>
+
+When an open merge request turns to you, a banner says so: `api!2547 · ✅ mergeable`.
 Clicking it opens the merge request. More than three at once share one banner.
 A merge request on auto-merge reads as running, not on you, so it never raises
 one. Turn banners and their sound on or off from the bell and the gear menu.
