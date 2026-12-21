@@ -5,7 +5,8 @@ import ThemeToggle from '../components/ThemeToggle.astro';
 const base = import.meta.env.BASE_URL;
 
 const install = `brew install TomyCesaille/tap/prtop-bar
-brew services start prtop-bar    # keep it running across computer restarts`;
+# keep it running across computer restarts
+brew services start prtop-bar`;
 
 const configure = `# ~/.config/prtop/.env
 # gitlab (the default), github, or gitlab,github for both
@@ -99,7 +100,11 @@ PRTOP_GITLAB_HOST=gitlab.example.com`;
 
   <section class="howto section">
     <h2>Banners</h2>
-    <p>When an open merge request turns to you, a banner says so: <code>web!1931 · ✅ mergeable</code>. A merge request on auto-merge reads as running, so it never raises one.</p>
+    <figure class="states banner">
+      <img class="light-only" src={`${base}/banner-light.png`} width="1120" height="260" loading="lazy" alt="A PrtopBar banner under the menu bar: api!2547 · ✅ mergeable, then the merge request's title, bump idna for a security advisory" />
+      <img class="dark-only" src={`${base}/banner-dark.png`} width="1120" height="260" loading="lazy" alt="A PrtopBar banner under the menu bar: api!2547 · ✅ mergeable, then the merge request's title, bump idna for a security advisory" />
+    </figure>
+    <p>When an open merge request turns to you, a banner says so: <code>api!2547 · ✅ mergeable</code>. A merge request on auto-merge reads as running, so it never raises one.</p>
     <p>PrtopBar never calls GitLab or GitHub itself. It runs <code>prtop --json</code> with your login shell's PATH, so it finds prtop, <code>glab</code> and <code>gh</code> where your terminal does.</p>
   </section>
 
@@ -245,6 +250,10 @@ PRTOP_GITLAB_HOST=gitlab.example.com`;
     display: block;
     width: min(355px, 100%);
     height: auto;
+  }
+
+  .banner img {
+    width: min(560px, 100%);
   }
 
   .dark-only {
